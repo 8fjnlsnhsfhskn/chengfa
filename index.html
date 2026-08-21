@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>惩罚</title>
+    <style>
+        body{
+            text-align:center;
+            font-family:"Microsoft YaHei";
+            padding:40px;
+            background:#f6f7fb;
+        }
+        .box{
+            position:relative;
+            width:500px;
+            height:500px;
+            margin:0 auto;
+        }
+        canvas{
+            width:500px;
+            height:500px;
+            transition: transform 4s cubic-bezier(.17,.67,.12,1);
+        }
+        .pointer{
+            position:absolute;
+            top:-12px; left:50%;
+            transform:translateX(-50%);
+            width:0; height:0;
+            border-left:22px solid transparent;
+            border-right:22px solid transparent;
+            border-top:38px solid #e74c3c;
+            z-index:3;
+        }
+        button{
+            margin-top:20px;
+            padding:12px 30px;
+            font-size:18px;
+            border:none;
+            border-radius:30px;
+            background:#3498db;
+            color:#fff;
+            cursor:pointer;
+        }
+        button:disabled{ background:#aaa; cursor:not-allowed; }
+        .result{
+            margin-top:20px;
+            font-size:26px;
+            color:#e74c3c;
+            font-weight:bold;
+            height:40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="500" height="500"></canvas>
+    </div>
+    <button id="btn">开始转</button>
+    <div class="result" id="result"></div>
+
+    <script>
+        function getRandom(min, max){
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // 默认 13 个选项
+        var baseArr = ['买口红','请喝奶茶','再转一次','自拍九张','请吃饭','唱首歌','跳舞一段','讲个笑话','做俯卧撑30个','罚站10分钟','打自己pp30次','模仿动物','弹十下脑门'];
+        var colors = ['#f39c12','#16a085','#3498db','#9b59b6','#e74c3c','#1abc9c','#f1c40f','#34495e','#e67e22','#7f8c8d','#2c3e50','#d35400','#27ae60'];
+        var arr = baseArr.slice();
+        var n = arr.length;
+        var canvas = document.getElementById('wheel');
+        var ctx = canvas.getContext('2d');
+        var R = 250;
+        var cur = 0;
+        var btn = document.getElementById('btn');
+        var res = document.getElementById('result');
+        var spinning = false;
+
+        // 绘制静态转盘
+        function draw(){
+            ctx.clearRect(0, 0, 500, 500);
+            var per = 2 * Math.PI / n;
+            for(var i = 0; i < n; i++){
+                var s = i * per - Math.PI / 2;
+                var e = s + per;
+                ctx.beginPath();
+                ctx.moveTo(R, R);
+                ctx.arc(R, R, R, s, e);
+                ctx.closePath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#fff';
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(R, R);
+                ctx.rotate(s + per / 2);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 20px "Microsoft YaHei"';
+                ctx.textAlign = 'right';
+                ctx.fillText(arr[i], R - 25, 10);
+                ctx.restore();
+            }
+        }
+        draw();
+
+        btn.onclick = function(){
+            if(spinning) return;
+            spinning = true;
+            btn.disabled = true;
+            res.textContent = '';
+
+            var target = getRandom(0, n - 1);
+            var targetDeg = -(target + 0.5) * 360 / n;
+
+            var turns = 5;
+            var curMod = ((cur % 360) + 360) % 360;
+            var need = ((targetDeg - curMod) + 360) % 360;
+            var next = cur + turns * 360 + need;
+
+            canvas.style.transform = 'rotate(' + next + 'deg)';
+            cur = next;
+
+            setTimeout(function(){
+                spinning = false;
+                btn.disabled = false;
+                res.textContent = '抽到: ' + arr[target];
+            }, 4100);
+        };
+    </script>
+</body>
+</html>
